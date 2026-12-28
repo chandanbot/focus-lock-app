@@ -1,20 +1,33 @@
 # Focus Lock
 
-A Flutter-based focus timer and app restriction app.
+Flutter focus timer with an Android-native app restriction prototype.
 
-## Current progress
-- Flutter app structure and dark dashboard UI
-- Focus duration presets (15, 25, 45, 60 minutes)
-- Start, pause, resume and end session controls
-- Saved app-selection preferences and completed-session count
-- App selection screen (demo data only at this stage)
+## Implemented in the development branch
+- Dark Flutter dashboard and focus timer controls.
+- Reads launchable apps from Android PackageManager.
+- Lets the user select installed apps by package name.
+- Android AccessibilityService detects when a selected app opens.
+- A full-screen Focus Lock overlay appears over selected apps during an active session.
+- Native session expiry is stored in Android SharedPreferences, so the blocking deadline survives the Flutter screen/process being closed.
+- The overlay automatically disappears when the session expires or is stopped.
 
-## Platform roadmap
-- Android: native installed-app discovery and foreground-app restriction service, using permissions explicitly granted by the user.
-- iOS: Screen Time APIs (FamilyControls, ManagedSettings and DeviceActivity), subject to Apple's entitlement and authorization requirements.
+## Android setup still required
+1. Install Flutter SDK and Android Studio on a development computer.
+2. Generate/complete the local Flutter Android wrapper files with Flutter tooling if they are not present.
+3. Run `flutter pub get` and build/run on a physical Android phone.
+4. In Android Settings > Accessibility, the user must explicitly enable **Focus Lock app blocking**.
+5. Test behavior on supported Android versions and device manufacturers.
 
-## Important
-This first milestone is a UI prototype. It does not yet block other apps. Native enforcement, reliable timer persistence across process/device restarts, and permission flows are separate implementation and testing steps.
+## Important limitations
+- This is an early Android prototype and has not yet been built or device-tested.
+- Android Accessibility permission is powerful and must be clearly disclosed to users. The app uses it only to detect foreground app changes and display the blocking overlay; it does not read screen text or collect accessibility content.
+- Users can disable the service from Android Settings. This is not an unbreakable parental-control or kiosk lock.
+- App visibility rules and Google Play's policy for broad package visibility (`QUERY_ALL_PACKAGES`) must be reviewed before Play Store distribution.
+- iOS is not implemented. It requires Apple's Screen Time APIs and appropriate entitlements/approval.
 
 ## Run
-Install Flutter SDK and Android Studio, then run `flutter pub get` and `flutter run`.
+After Flutter and Android tooling are installed, run:
+```sh
+flutter pub get
+flutter run
+```
