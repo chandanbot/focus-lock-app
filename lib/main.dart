@@ -26,7 +26,7 @@ class FocusLockApp extends StatelessWidget {
   const FocusLockApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Focus Lock', debugShowCheckedModeBanner: false,
+    title: 'AntiBlocker', debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: bg,
       colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.dark),
@@ -293,14 +293,21 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   );
 
   Widget _header() => Row(children: [
-    Container(width: 48, height: 48, decoration: BoxDecoration(
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFA99AFF), purple, Color(0xFF5745C8)]),
-      borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: purple.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 7))]),
-      child: const Icon(Icons.lock_rounded, color: Colors.white, size: 25)),
+    Container(width: 50, height: 50, decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF071A46), Color(0xFF111A3D), Color(0xFF301B73)]),
+      borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF38CFFF).withValues(alpha: .65)),
+      boxShadow: [BoxShadow(color: const Color(0xFF168BFF).withValues(alpha: .3), blurRadius: 18, offset: const Offset(0, 6))]),
+      child: Stack(alignment: Alignment.center, children: [
+        const Icon(Icons.shield_rounded, color: Color(0xFF55CFFF), size: 37),
+        const Icon(Icons.smartphone_rounded, color: Colors.white, size: 19),
+        Positioned(right: 5, top: 5, child: Container(width: 14, height: 14,
+          decoration: const BoxDecoration(color: Color(0xFFFF5D68), shape: BoxShape.circle),
+          child: const Icon(Icons.block_rounded, color: Colors.white, size: 11))),
+      ])),
     const SizedBox(width: 13),
     const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('FOCUS LOCK', style: TextStyle(fontSize: 13, letterSpacing: 2.1, fontWeight: FontWeight.w900)),
-      SizedBox(height: 3), Text('Own your attention', style: TextStyle(color: muted, fontSize: 11)),
+      Text('ANTIBLOCKER', style: TextStyle(fontSize: 13, letterSpacing: 2.1, fontWeight: FontWeight.w900)),
+      SizedBox(height: 3), Text('Block Distractions • Stay Focused', style: TextStyle(color: muted, fontSize: 11)),
     ]),
     const Spacer(),
     Container(decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .07))),
