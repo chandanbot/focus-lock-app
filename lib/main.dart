@@ -58,7 +58,7 @@ class FocusHome extends StatefulWidget {
 }
 
 class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
-  int tab = 0, minutes = 25, remaining = 0, sessions = 0, totalFocusMinutes = 0;
+  int tab = 0, minutes = 25, remaining = 0, sessions = 0, totalFocusMinutes = 0, dailyGoalMinutes = 120;
   List<FocusRecord> focusHistory = [];
   bool running = false, complete = false, accessibilityEnabled = false, loadingApps = true;
   Timer? ticker;
@@ -84,7 +84,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       sessions = p.getInt('sessions') ?? 0;
-      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;
+      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;\n      dailyGoalMinutes = (p.getInt('dailyGoalMinutes') ?? 120).clamp(15, 600);
       focusHistory = (p.getStringList('focusHistory') ?? [])
           .map(FocusRecord.decode).whereType<FocusRecord>().toList();
       minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
@@ -251,7 +251,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         focusHistory.add(record);
         totalFocusMinutes += minutes;
         await p.setInt('sessions', sessions);
-        await p.setInt('totalFocusMinutes', totalFocusMinutes);
+        await p.setInt('totalFocusMinutes', totalFocusMinutes);\n        await p.setInt('dailyGoalMinutes', dailyGoalMinutes);
         await p.setStringList('focusHistory', focusHistory.map((e) => e.encode()).toList());
         await p.setInt('pausedRemaining', 0);
         try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
@@ -474,6 +474,65 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     ]),
   );
 
+  int _currentStreak() {
+    final completedDays = focusHistory.map((record) =>
+      DateTime(record.date.year, record.date.month, record.date.day)
+    ).toSet();
+    var cursor = DateTime.now();
+    final today = DateTime(cursor.year, cursor.month, cursor.day);
+    if (!completedDays.contains(today)) {
+      cursor = today.subtract(const Duration(days: 1));
+    } else {
+      cursor = today;
+    }
+    var streak = 0;
+    while (completedDays.contains(DateTime(cursor.year, cursor.month, cursor.day))) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  Future<void> _showDailyGoalDialog() async {
+    final controller = TextEditingController(text: dailyGoalMinutes.toString());
+    final value = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Daily focus goal'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            labelText: 'Minutes per day',
+            hintText: '15 to 600 minutes',
+            suffixText: 'min',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final goal = int.tryParse(controller.text.trim());
+              if (goal == null || goal < 15 || goal > 600) {
+                _message('Daily goal 15 se 600 minutes ke beech rakhein.');
+                return;
+              }
+              Navigator.pop(dialogContext, goal);
+            },
+            child: const Text('Save goal'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+    setState(() => dailyGoalMinutes = value);
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('dailyGoalMinutes', value);
+  }
+
   int _minutesForDay(DateTime day) {
     return focusHistory.where((record) =>
       record.date.year == day.year &&
@@ -502,7 +561,33 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         Expanded(child: _stat(Icons.check_circle_rounded, sessions.toString(), 'Sessions done', purple)),
       ]),
       const SizedBox(height: 12),
-      _stat(Icons.apps_rounded, chosen.length.toString(), 'Apps in your focus list', purple),
+      Row(children: [
+        Expanded(child: _stat(Icons.local_fire_department_rounded, _currentStreak().toString(), 'Day streak', const Color(0xFFFFB45E))),
+        const SizedBox(width: 10),
+        Expanded(child: _stat(Icons.apps_rounded, chosen.length.toString(), 'Apps selected', purple)),
+      ]),
+      const SizedBox(height: 22),
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
+        color: panel, borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: .07))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Expanded(child: Text('DAILY FOCUS GOAL', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w800))),
+            TextButton.icon(onPressed: _showDailyGoalDialog, icon: const Icon(Icons.edit_rounded, size: 14), label: const Text('Edit')),
+          ]),
+          const SizedBox(height: 5),
+          Text('${_minutesForDay(DateTime.now())} / $dailyGoalMinutes min', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
+            value: (_minutesForDay(DateTime.now()) / dailyGoalMinutes).clamp(0.0, 1.0),
+            minHeight: 10, backgroundColor: Colors.white.withValues(alpha: .08),
+            valueColor: const AlwaysStoppedAnimation(mint))),
+          const SizedBox(height: 8),
+          Text(_minutesForDay(DateTime.now()) >= dailyGoalMinutes
+            ? 'Daily goal completed. Amazing work!'
+            : '${dailyGoalMinutes - _minutesForDay(DateTime.now())} minutes left to reach your goal.',
+            style: const TextStyle(color: muted, fontSize: 11)),
+        ])),
       const SizedBox(height: 22),
       Container(padding: const EdgeInsets.all(19), decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B2942), Color(0xFF121C2E)]),
