@@ -47,7 +47,11 @@ class FocusAccessibilityService : AccessibilityService() {
             event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return
 
         val foregroundPackage = event.packageName?.toString() ?: return
-        if (foregroundPackage == packageName) return
+        // Let the user return to Focus Lock to pause or end the active session.
+        if (foregroundPackage == packageName) {
+            hideBlocker()
+            return
+        }
 
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val endAt = prefs.getLong(KEY_END_AT, 0L)
