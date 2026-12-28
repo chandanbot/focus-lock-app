@@ -66,6 +66,8 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       sessions = p.getInt('sessions') ?? 0;
+      minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
+      remaining = (p.getInt('pausedRemaining') ?? 0).clamp(0, 14400);
       chosen = (p.getStringList('chosen') ?? []).toSet();
     });
   }
@@ -88,6 +90,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         complete = false;
       });
       await p.setStringList('chosen', savedPackages);
+      await p.setInt('pausedRemaining', 0);
       _tick();
     } catch (_) {
       // A missing native channel is expected on unsupported platforms.
@@ -123,6 +126,12 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     await p.setStringList('chosen', chosen.toList());
   }
 
+  Future<void> _savePausedTimer(int seconds) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('savedMinutes', minutes);
+    await p.setInt('pausedRemaining', seconds);
+  }
+
   void _message(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), behavior: SnackBarBehavior.floating));
@@ -156,6 +165,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       await _activateNativeLock(minutes * 60);
       if (!mounted) return;
       setState(() { remaining = minutes * 60; running = true; complete = false; tab = 0; });
+      await _savePausedTimer(0);
       _tick();
     } on PlatformException catch (e) {
       _message('Focus session start nahi hua: ${e.message ?? e.code}');
@@ -171,6 +181,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         setState(() { remaining = 0; running = false; complete = true; sessions++; });
         final p = await SharedPreferences.getInstance();
         await p.setInt('sessions', sessions);
+        await p.setInt('pausedRemaining', 0);
         try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
         _message('Focus session complete! Shabash 🎉');
       } else { setState(() => remaining--); }
@@ -179,8 +190,10 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
 
   Future<void> _pause() async {
     ticker?.cancel();
-    try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
     if (mounted) setState(() => running = false);
+    // Keep the remaining time if Android closes the app while it is paused.
+    await _savePausedTimer(remaining);
+    try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
   }
 
   Future<void> _resume() async {
@@ -188,13 +201,18 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     if (!accessibilityEnabled) { await _openAccessibilitySettings(); return; }
     try {
       await _activateNativeLock(remaining);
-      if (mounted) { setState(() => running = true); _tick(); }
+      if (mounted) {
+        setState(() => running = true);
+        await _savePausedTimer(0);
+        _tick();
+      }
     } on PlatformException catch (e) { _message('Resume nahi hua: ${e.message ?? e.code}'); }
   }
 
   Future<void> _end() async {
     ticker?.cancel();
     try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
+    await _savePausedTimer(0);
     if (mounted) setState(() { running = false; remaining = 0; complete = false; });
   }
 
