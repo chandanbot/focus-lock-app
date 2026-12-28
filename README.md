@@ -22,7 +22,7 @@ Flutter focus timer with an Android-native app restriction prototype.
 - This is an early Android prototype and has not yet been built or device-tested.
 - Android Accessibility permission is powerful and must be clearly disclosed to users. The app uses it only to detect foreground app changes and display the blocking overlay; it does not read screen text or collect accessibility content.
 - Users can disable the service from Android Settings. This is not an unbreakable parental-control or kiosk lock.
-- App visibility rules and Google Play's policy for broad package visibility (`QUERY_ALL_PACKAGES`) must be reviewed before Play Store distribution.
+- Android package visibility behavior must be tested across supported OS versions and reviewed before Play Store distribution.
 - iOS is not implemented. It requires Apple's Screen Time APIs and appropriate entitlements/approval.
 
 ## Run
