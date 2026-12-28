@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Focus Lock</string>
-    <string name="focus_accessibility_description">Detects when a selected distracting app opens during an active focus session and displays a Focus Lock screen.</string>
+    <string name="app_name">AntiBlocker</string>
+    <string name="focus_accessibility_description">Detects when a selected distracting app opens during an active focus session and displays a AntiBlocker screen.</string>
 </resources>
