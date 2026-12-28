@@ -7,7 +7,7 @@
         </intent>
     </queries>
     <application
-        android:label="Focus Lock"
+        android:label="AntiBlocker"
         android:name="${applicationName}"
         >
         <activity
@@ -26,7 +26,7 @@
         </activity>
         <service
             android:name=".FocusAccessibilityService"
-            android:label="Focus Lock app blocking"
+            android:label="AntiBlocker app blocking"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
             <intent-filter>
