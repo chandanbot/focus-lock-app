@@ -121,7 +121,7 @@ class FocusAccessibilityService : AccessibilityService() {
             gravity = Gravity.CENTER
         }
         val message = TextView(this).apply {
-            text = "You chose to stay focused.\\nThis app is paused until your focus session ends."
+            text = "You chose to stay focused.\nThis app is paused until your focus session ends."
             textSize = 22f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
