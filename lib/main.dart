@@ -137,6 +137,52 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), behavior: SnackBarBehavior.floating));
   }
 
+  Future<void> _showCustomDurationDialog() async {
+    final controller = TextEditingController(
+      text: ([15, 25, 45, 60].contains(minutes)) ? '' : minutes.toString(),
+    );
+    final customMinutes = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Custom focus time'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            labelText: 'Minutes',
+            hintText: 'Enter 1 to 240 minutes',
+            suffixText: 'min',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = int.tryParse(controller.text.trim());
+              if (value == null || value < 1 || value > 240) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Please enter 1 to 240 minutes.')),
+                );
+                return;
+              }
+              Navigator.pop(dialogContext, value);
+            },
+            child: const Text('Set time'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (customMinutes != null && mounted) {
+      setState(() => minutes = customMinutes);
+    }
+  }
+
   Future<void> _openAccessibilitySettings() async {
     try {
       await native.invokeMethod('openAccessibilitySettings');
@@ -288,11 +334,23 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
           if (!running && remaining == 0) ...[
             const Text('Choose your focus duration', style: TextStyle(color: muted, fontSize: 12)),
             const SizedBox(height: 12),
-            Wrap(spacing: 8, children: [15, 25, 45, 60].map((v) => ChoiceChip(
-              label: Text('$v min'), selected: minutes == v,
-              onSelected: (_) => setState(() => minutes = v),
-              selectedColor: purple, backgroundColor: const Color(0xFF24334D),
-              side: BorderSide.none)).toList()),
+            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              ...[15, 25, 45, 60].map((v) => ChoiceChip(
+                label: Text('$v min'), selected: minutes == v,
+                onSelected: (_) => setState(() => minutes = v),
+                selectedColor: purple, backgroundColor: const Color(0xFF24334D),
+                side: BorderSide.none)),
+              OutlinedButton.icon(
+                onPressed: _showCustomDurationDialog,
+                icon: const Icon(Icons.edit_rounded, size: 16),
+                label: Text([15, 25, 45, 60].contains(minutes)
+                    ? 'Custom' : '$minutes min'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: [15, 25, 45, 60].contains(minutes) ? Colors.white : mint,
+                  side: BorderSide(color: [15, 25, 45, 60].contains(minutes) ? muted : mint),
+                ),
+              ),
+            ]),
           ],
           const SizedBox(height: 20),
           if (running) Row(children: [
