@@ -8,8 +8,8 @@ void main() async {
   runApp(const FocusLockApp());
 }
 
-const bg = Color(0xFF0B1424), panel = Color(0xFF17243A);
-const purple = Color(0xFF7865F6), mint = Color(0xFF42D6B0), muted = Color(0xFF8290A5);
+const bg = Color(0xFF080D19), panel = Color(0xFF121C2E);
+const purple = Color(0xFF8B78FF), mint = Color(0xFF56E0C0), muted = Color(0xFF91A0B7);
 const native = MethodChannel('focus_lock/native');
 
 class InstalledApp {
@@ -29,7 +29,9 @@ class FocusLockApp extends StatelessWidget {
     title: 'Focus Lock', debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: bg,
-      colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.dark)),
+      colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.dark),
+      fontFamily: 'Roboto',
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating)),
     home: const FocusHome(),
   );
 }
@@ -276,9 +278,11 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: tab == 1 ? _appsPage() : tab == 2 ? _progressPage() : _homePage()),
+    body: DecoratedBox(
+      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF101A2D), bg, Color(0xFF090E19)])),
+      child: SafeArea(child: tab == 1 ? _appsPage() : tab == 2 ? _progressPage() : _homePage())),
     bottomNavigationBar: NavigationBar(
-      backgroundColor: const Color(0xFF111D30), indicatorColor: purple.withValues(alpha: .2),
+      height: 72, backgroundColor: const Color(0xFF0D1626), indicatorColor: purple.withValues(alpha: .22),
       selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Focus'),
@@ -289,29 +293,32 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   );
 
   Widget _header() => Row(children: [
-    Container(width: 43, height: 43, decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [purple, Color(0xFF9C75FF)]),
-      borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.lock_clock_rounded)),
-    const SizedBox(width: 12),
+    Container(width: 48, height: 48, decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFA99AFF), purple, Color(0xFF5745C8)]),
+      borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: purple.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 7))]),
+      child: const Icon(Icons.lock_rounded, color: Colors.white, size: 25)),
+    const SizedBox(width: 13),
     const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('FOCUS LOCK', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w800)),
-      Text('Make time count', style: TextStyle(color: muted, fontSize: 12)),
+      Text('FOCUS LOCK', style: TextStyle(fontSize: 13, letterSpacing: 2.1, fontWeight: FontWeight.w900)),
+      SizedBox(height: 3), Text('Own your attention', style: TextStyle(color: muted, fontSize: 11)),
     ]),
     const Spacer(),
-    IconButton(onPressed: _checkAccessibility, icon: const Icon(Icons.refresh_rounded, color: muted)),
+    Container(decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .07))),
+      child: IconButton(tooltip: 'Refresh permission status', onPressed: _checkAccessibility, icon: const Icon(Icons.refresh_rounded, color: muted, size: 20))),
   ]);
 
   Widget _homePage() {
     final progress = (running || remaining > 0) ? 1 - remaining / (minutes * 60) : 0.0;
     return ListView(padding: const EdgeInsets.fromLTRB(22, 18, 22, 28), children: [
       _header(), const SizedBox(height: 30),
-      const Text('Hey, ready to focus?', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 7),
-      const Text('One session at a time. You’ve got this.', style: TextStyle(color: muted)),
+      const Text('Make space for\nwhat matters.', style: TextStyle(fontSize: 31, height: 1.12, letterSpacing: -.8, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 9),
+      const Text('Less distraction. More meaningful progress.', style: TextStyle(color: muted, fontSize: 13)),
       const SizedBox(height: 22),
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
-        color: panel, borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withValues(alpha: .06))),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B2942), Color(0xFF111B2D), Color(0xFF101827)]), borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white.withValues(alpha: .09)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 28, offset: const Offset(0, 14))]),
         child: Column(children: [
           Row(children: [
             const Text('FOCUS SESSION', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 1.7, fontWeight: FontWeight.w700)),
@@ -319,14 +326,14 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
             Text(running ? 'IN PROGRESS' : 'YOUR TIME', style: const TextStyle(color: mint, fontSize: 10, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 24),
-          SizedBox(width: 205, height: 205, child: Stack(alignment: Alignment.center, children: [
-            SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 8,
+          SizedBox(width: 218, height: 218, child: Stack(alignment: Alignment.center, children: [
+            SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10,
               strokeCap: StrokeCap.round, backgroundColor: Colors.white.withValues(alpha: .07),
               valueColor: const AlwaysStoppedAnimation(purple))),
             Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('TIME TO FOCUS', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.5)),
               const SizedBox(height: 7),
-              Text(clock, style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800)),
+              Text(clock, style: const TextStyle(fontSize: 47, letterSpacing: -1.5, fontWeight: FontWeight.w900)),
               Text(running ? 'Stay in the zone' : 'minutes', style: const TextStyle(color: muted, fontSize: 12)),
             ]),
           ])),
@@ -363,13 +370,13 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
           ]) else SizedBox(width: double.infinity, child: FilledButton.icon(
             onPressed: _start, icon: const Icon(Icons.play_arrow_rounded),
             label: const Text('Start focusing', style: TextStyle(fontWeight: FontWeight.w800)),
-            style: FilledButton.styleFrom(backgroundColor: purple, padding: const EdgeInsets.symmetric(vertical: 16)))),
+            style: FilledButton.styleFrom(backgroundColor: purple, foregroundColor: Colors.white, elevation: 5, shadowColor: purple.withValues(alpha: .35), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), padding: const EdgeInsets.symmetric(vertical: 17)))),
         ]),
       ),
       const SizedBox(height: 15),
-      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
-        color: accessibilityEnabled ? mint.withValues(alpha: .10) : const Color(0xFF3A2D21),
-        borderRadius: BorderRadius.circular(15)),
+      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(
+        color: accessibilityEnabled ? mint.withValues(alpha: .09) : const Color(0xFF30271F),
+        borderRadius: BorderRadius.circular(18), border: Border.all(color: (accessibilityEnabled ? mint : const Color(0xFFFFC078)).withValues(alpha: .18))),
         child: Row(children: [
           Icon(accessibilityEnabled ? Icons.verified_user_rounded : Icons.security_rounded,
             color: accessibilityEnabled ? mint : const Color(0xFFFFC078)),
@@ -389,7 +396,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   }
 
   Widget _stat(IconData icon, String value, String label, Color color) => Container(
-    padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
+    padding: const EdgeInsets.all(17), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1A2941), Color(0xFF121D30)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: .06))),
     child: Row(children: [
       Icon(icon, color: color, size: 24), const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -402,9 +409,9 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   Widget _appsPage() => RefreshIndicator(
     onRefresh: () async { await _loadApps(); await _checkAccessibility(); },
     child: ListView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 28), children: [
-      const Text('Choose your distractions', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 7),
-      const Text('Select installed apps that Focus Lock should pause during your focus session.', style: TextStyle(color: muted, fontSize: 13, height: 1.5)),
+      const Text('Your focus list', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      const Text('Choose the apps you want to keep out of your way during a session.', style: TextStyle(color: muted, fontSize: 13, height: 1.55)),
       const SizedBox(height: 17),
       Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(
         color: purple.withValues(alpha: .12), borderRadius: BorderRadius.circular(15),
@@ -437,13 +444,13 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   );
 
   Widget _progressPage() => ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Your progress', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 8), const Text('Small focused steps add up.', style: TextStyle(color: muted)),
+    const Text('Your progress', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 8), const Text('Every focused minute moves you forward.', style: TextStyle(color: muted)),
     const SizedBox(height: 22),
     _stat(Icons.check_circle_rounded, sessions.toString(), 'Completed focus sessions', mint),
     const SizedBox(height: 12), _stat(Icons.apps_rounded, chosen.length.toString(), 'Apps in your focus list', purple),
     const SizedBox(height: 20),
-    Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
-      child: const Text('Focus history and daily statistics will be added in a future update.', style: TextStyle(color: muted, height: 1.5))),
+    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1B2942), Color(0xFF121C2E)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: .06))),
+      child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.auto_awesome_rounded, color: mint, size: 22), SizedBox(height: 12), Text('Consistency is your superpower.', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), SizedBox(height: 6), Text('Keep showing up for your goals. Your detailed focus history and daily insights are coming in a future update.', style: TextStyle(color: muted, height: 1.55, fontSize: 12))])),
   ]);
 }
