@@ -22,6 +22,21 @@ class InstalledApp {
   );
 }
 
+class FocusRecord {
+  const FocusRecord({required this.date, required this.minutes});
+  final DateTime date;
+  final int minutes;
+  String encode() => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}|$minutes';
+  static FocusRecord? decode(String value) {
+    final parts = value.split('|');
+    if (parts.length != 2) return null;
+    final date = DateTime.tryParse(parts[0]);
+    final minutes = int.tryParse(parts[1]);
+    if (date == null || minutes == null || minutes <= 0) return null;
+    return FocusRecord(date: date, minutes: minutes);
+  }
+}
+
 class FocusLockApp extends StatelessWidget {
   const FocusLockApp({super.key});
   @override
@@ -43,7 +58,7 @@ class FocusHome extends StatefulWidget {
 }
 
 class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
-  int tab = 0, minutes = 25, remaining = 0, sessions = 0;
+  int tab = 0, minutes = 25, remaining = 0, sessions = 0, totalFocusMinutes = 0;\n  List<FocusRecord> focusHistory = [];
   bool running = false, complete = false, accessibilityEnabled = false, loadingApps = true;
   Timer? ticker;
   List<InstalledApp> apps = [];
@@ -67,8 +82,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      sessions = p.getInt('sessions') ?? 0;
-      minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
+      sessions = p.getInt('sessions') ?? 0;\n      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;\n      focusHistory = (p.getStringList('focusHistory') ?? [])\n          .map(FocusRecord.decode).whereType<FocusRecord>().toList();\n      minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
       remaining = (p.getInt('pausedRemaining') ?? 0).clamp(0, 14400);
       chosen = (p.getStringList('chosen') ?? []).toSet();
     });
@@ -227,9 +241,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       if (remaining <= 1) {
         t.cancel();
         setState(() { remaining = 0; running = false; complete = true; sessions++; });
-        final p = await SharedPreferences.getInstance();
-        await p.setInt('sessions', sessions);
-        await p.setInt('pausedRemaining', 0);
+        final p = await SharedPreferences.getInstance();\n        final record = FocusRecord(date: DateTime.now(), minutes: minutes);\n        focusHistory.add(record);\n        totalFocusMinutes += minutes;\n        await p.setInt('sessions', sessions);\n        await p.setInt('totalFocusMinutes', totalFocusMinutes);\n        await p.setStringList('focusHistory', focusHistory.map((e) => e.encode()).toList());\n        await p.setInt('pausedRemaining', 0);
         try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
         _message('Focus session complete! Shabash 🎉');
       } else { setState(() => remaining--); }
@@ -450,14 +462,97 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     ]),
   );
 
-  Widget _progressPage() => ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Your progress', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 8), const Text('Every focused minute moves you forward.', style: TextStyle(color: muted)),
-    const SizedBox(height: 22),
-    _stat(Icons.check_circle_rounded, sessions.toString(), 'Completed focus sessions', mint),
-    const SizedBox(height: 12), _stat(Icons.apps_rounded, chosen.length.toString(), 'Apps in your focus list', purple),
-    const SizedBox(height: 20),
-    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1B2942), Color(0xFF121C2E)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: .06))),
-      child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.auto_awesome_rounded, color: mint, size: 22), SizedBox(height: 12), Text('Consistency is your superpower.', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), SizedBox(height: 6), Text('Keep showing up for your goals. Your detailed focus history and daily insights are coming in a future update.', style: TextStyle(color: muted, height: 1.55, fontSize: 12))])),
-  ]);
+  int _minutesForDay(DateTime day) {
+    return focusHistory.where((record) =>
+      record.date.year == day.year &&
+      record.date.month == day.month &&
+      record.date.day == day.day
+    ).fold<int>(0, (sum, record) => sum + record.minutes);
+  }
+
+  Widget _progressPage() {
+    final today = DateTime.now();
+    final week = List.generate(7, (index) =>
+      DateTime(today.year, today.month, today.day - (6 - index)));
+    final weekMinutes = week.fold<int>(0, (sum, day) => sum + _minutesForDay(day));
+    final bestDay = week.fold<int>(0, (best, day) =>
+      _minutesForDay(day) > best ? _minutesForDay(day) : best);
+    final maxBar = bestDay == 0 ? 1 : bestDay;
+
+    return ListView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 30), children: [
+      const Text('Your progress', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      const Text('Small focused steps add up to big results.', style: TextStyle(color: muted)),
+      const SizedBox(height: 22),
+      Row(children: [
+        Expanded(child: _stat(Icons.timer_rounded, '${(totalFocusMinutes / 60).floor()}h ${totalFocusMinutes % 60}m', 'Total focus time', mint)),
+        const SizedBox(width: 10),
+        Expanded(child: _stat(Icons.check_circle_rounded, sessions.toString(), 'Sessions done', purple)),
+      ]),
+      const SizedBox(height: 12),
+      _stat(Icons.apps_rounded, chosen.length.toString(), 'Apps in your focus list', purple),
+      const SizedBox(height: 22),
+      Container(padding: const EdgeInsets.all(19), decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B2942), Color(0xFF121C2E)]),
+        borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .07))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('LAST 7 DAYS', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Text('$weekMinutes minutes', style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 20),
+          SizedBox(height: 132, child: Row(crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(7, (index) {
+              final day = week[index];
+              final value = _minutesForDay(day);
+              final height = value == 0 ? 5.0 : 12.0 + 82.0 * value / maxBar;
+              const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+              return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  if (value > 0) Text('$value', style: const TextStyle(color: muted, fontSize: 9)),
+                  const SizedBox(height: 5),
+                  AnimatedContainer(duration: const Duration(milliseconds: 350),
+                    height: height, decoration: BoxDecoration(
+                      color: value == 0 ? Colors.white.withValues(alpha: .08) : purple,
+                      borderRadius: BorderRadius.circular(8))),
+                  const SizedBox(height: 8),
+                  Text(labels[day.weekday - 1], style: const TextStyle(color: muted, fontSize: 10)),
+                ])));
+            }))),
+          const SizedBox(height: 12),
+          Text('Best day: $bestDay min', style: const TextStyle(color: mint, fontSize: 11, fontWeight: FontWeight.w700)),
+        ])),
+      const SizedBox(height: 20),
+      Container(padding: const EdgeInsets.all(19), decoration: BoxDecoration(
+        color: panel, borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: .06))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.history_rounded, color: mint, size: 20),
+            SizedBox(width: 9),
+            Text('Recent focus sessions', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 12),
+          if (focusHistory.isEmpty)
+            const Text('Your completed sessions will appear here.', style: TextStyle(color: muted, fontSize: 12))
+          else
+            ...focusHistory.reversed.take(8).map((record) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(children: [
+                const Icon(Icons.check_circle_rounded, color: mint, size: 17),
+                const SizedBox(width: 10),
+                Expanded(child: Text('${record.date.day.toString().padLeft(2, '0')}/${record.date.month.toString().padLeft(2, '0')}/${record.date.year}', style: const TextStyle(color: muted, fontSize: 12))),
+                Text('${record.minutes} min', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+              ]))),
+        ])),
+      const SizedBox(height: 16),
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF1B2942), Color(0xFF121C2E)]),
+        borderRadius: BorderRadius.circular(20)),
+        child: const Row(children: [
+          Icon(Icons.auto_awesome_rounded, color: mint, size: 24),
+          SizedBox(width: 12),
+          Expanded(child: Text('Consistency is your superpower. Keep showing up for your goals.', style: TextStyle(fontWeight: FontWeight.w700, height: 1.4, fontSize: 12))),
+        ])),
+    ]);
+  }
 }
