@@ -9,7 +9,9 @@ Flutter focus timer with an Android-native app restriction prototype.
 - Android AccessibilityService watches foreground-window state and window-list changes.
 - A full-screen Focus Lock accessibility overlay appears over selected apps during an active session.
 - The overlay provides a **Back to home** action.
-- Native session expiry is stored in Android SharedPreferences, so the blocking deadline survives the Flutter screen/process being closed.
+- Native session expiry and selected packages are stored in Android SharedPreferences, so the blocking deadline survives the Flutter screen/process being closed.
+- When the Flutter app is reopened, it restores the remaining timer and selected-app list from the native session.
+- On timer completion, Flutter also clears the native session state.
 - The blocking service refreshes its expiry callback while a selected app remains in the foreground.
 - Expired sessions clear their saved deadline and selected-package list.
 - The service does not erase a saved focus session merely because Android interrupts the accessibility service.
