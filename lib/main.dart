@@ -214,7 +214,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: tab == 1 ? _appsPage() : tab == 2 ? _progressPage() : _homePage()),
     bottomNavigationBar: NavigationBar(
-      backgroundColor: const Color(0xFF111D30), indicatorColor: purple.withOpacity(.2),
+      backgroundColor: const Color(0xFF111D30), indicatorColor: purple.withValues(alpha: .2),
       selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Focus'),
@@ -247,7 +247,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       const SizedBox(height: 22),
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
         color: panel, borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withOpacity(.06))),
+        border: Border.all(color: Colors.white.withValues(alpha: .06))),
         child: Column(children: [
           Row(children: [
             const Text('FOCUS SESSION', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 1.7, fontWeight: FontWeight.w700)),
@@ -257,7 +257,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
           const SizedBox(height: 24),
           SizedBox(width: 205, height: 205, child: Stack(alignment: Alignment.center, children: [
             SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 8,
-              strokeCap: StrokeCap.round, backgroundColor: Colors.white.withOpacity(.07),
+              strokeCap: StrokeCap.round, backgroundColor: Colors.white.withValues(alpha: .07),
               valueColor: const AlwaysStoppedAnimation(purple))),
             Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('TIME TO FOCUS', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.5)),
@@ -292,7 +292,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       ),
       const SizedBox(height: 15),
       Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
-        color: accessibilityEnabled ? mint.withOpacity(.10) : const Color(0xFF3A2D21),
+        color: accessibilityEnabled ? mint.withValues(alpha: .10) : const Color(0xFF3A2D21),
         borderRadius: BorderRadius.circular(15)),
         child: Row(children: [
           Icon(accessibilityEnabled ? Icons.verified_user_rounded : Icons.security_rounded,
@@ -331,8 +331,8 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       const Text('Select installed apps that Focus Lock should pause during your focus session.', style: TextStyle(color: muted, fontSize: 13, height: 1.5)),
       const SizedBox(height: 17),
       Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(
-        color: purple.withOpacity(.12), borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: purple.withOpacity(.25))),
+        color: purple.withValues(alpha: .12), borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: purple.withValues(alpha: .25))),
         child: const Text('Android will ask you to enable Focus Lock in Accessibility settings. This permission is used to detect when a selected app opens and show the blocking screen.', style: TextStyle(color: Color(0xFFC8C2FF), fontSize: 11, height: 1.5))),
       const SizedBox(height: 12),
       Row(children: [
@@ -345,7 +345,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         final checked = chosen.contains(app.packageName);
         return Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(
           color: panel, borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: checked ? purple.withOpacity(.7) : Colors.white.withOpacity(.04))),
+          border: Border.all(color: checked ? purple.withValues(alpha: .7) : Colors.white.withValues(alpha: .04))),
           child: CheckboxListTile(
             value: checked,
             onChanged: (v) { setState(() { if (v == true) { chosen.add(app.packageName); } else { chosen.remove(app.packageName); } }); _saveChosen(); },
