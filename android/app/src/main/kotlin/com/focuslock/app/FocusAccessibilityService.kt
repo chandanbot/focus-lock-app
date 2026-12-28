@@ -4,6 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -21,6 +23,8 @@ class FocusAccessibilityService : AccessibilityService() {
 
     private var windowManager: WindowManager? = null
     private var blockerView: LinearLayout? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var expiryTask: Runnable? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -43,10 +47,14 @@ class FocusAccessibilityService : AccessibilityService() {
         } catch (_: Exception) { emptySet() }
         val foregroundPackage = event.packageName?.toString() ?: return
         if (foregroundPackage == packageName) return
-        if (foregroundPackage in blocked) showBlocker() else hideBlocker()
+        if (foregroundPackage in blocked) showBlocker(endAt) else hideBlocker()
     }
 
-    private fun showBlocker() {
+    private fun showBlocker(endAt: Long) {
+        expiryTask?.let { mainHandler.removeCallbacks(it) }
+        val expiry = Runnable { hideBlocker() }
+        expiryTask = expiry
+        mainHandler.postDelayed(expiry, (endAt - System.currentTimeMillis()).coerceAtLeast(0L))
         if (blockerView != null) return
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -92,6 +100,8 @@ class FocusAccessibilityService : AccessibilityService() {
     }
 
     private fun hideBlocker() {
+        expiryTask?.let { mainHandler.removeCallbacks(it) }
+        expiryTask = null
         val view = blockerView ?: return
         try { windowManager?.removeView(view) } catch (_: Exception) {}
         blockerView = null
