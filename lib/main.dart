@@ -51,10 +51,9 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadSaved();
+    _loadSaved().then((_) => _restoreActiveSession());
     _loadApps();
     _checkAccessibility();
-    _restoreActiveSession();
   }
 
   @override
@@ -83,7 +82,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         remaining = secondsLeft;
-        minutes = (secondsLeft / 60).ceil().clamp(1, 240);
+        minutes = (secondsLeft / 60).ceil().clamp(1, 240).toInt();
         chosen = savedPackages.toSet();
         running = true;
         complete = false;
