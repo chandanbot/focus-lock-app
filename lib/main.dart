@@ -84,7 +84,8 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       sessions = p.getInt('sessions') ?? 0;
-      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;\n      dailyGoalMinutes = (p.getInt('dailyGoalMinutes') ?? 120).clamp(15, 600);
+      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;
+      dailyGoalMinutes = (p.getInt('dailyGoalMinutes') ?? 120).clamp(15, 600);
       focusHistory = (p.getStringList('focusHistory') ?? [])
           .map(FocusRecord.decode).whereType<FocusRecord>().toList();
       minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
@@ -251,7 +252,8 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         focusHistory.add(record);
         totalFocusMinutes += minutes;
         await p.setInt('sessions', sessions);
-        await p.setInt('totalFocusMinutes', totalFocusMinutes);\n        await p.setInt('dailyGoalMinutes', dailyGoalMinutes);
+        await p.setInt('totalFocusMinutes', totalFocusMinutes);
+        await p.setInt('dailyGoalMinutes', dailyGoalMinutes);
         await p.setStringList('focusHistory', focusHistory.map((e) => e.encode()).toList());
         await p.setInt('pausedRemaining', 0);
         try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
