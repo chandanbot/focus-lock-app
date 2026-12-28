@@ -54,6 +54,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     _loadSaved();
     _loadApps();
     _checkAccessibility();
+    _restoreActiveSession();
   }
 
   @override
@@ -68,6 +69,30 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       sessions = p.getInt('sessions') ?? 0;
       chosen = (p.getStringList('chosen') ?? []).toSet();
     });
+  }
+
+  Future<void> _restoreActiveSession() async {
+    try {
+      final session = await native.invokeMethod<Map<dynamic, dynamic>>('getActiveFocusSession');
+      if (!mounted || session == null) return;
+      final endAt = (session['endAtMillis'] as num?)?.toInt() ?? 0;
+      final secondsLeft = ((endAt - DateTime.now().millisecondsSinceEpoch) / 1000).ceil();
+      if (secondsLeft <= 0) return;
+      final savedPackages = (session['packages'] as List<dynamic>? ?? []).cast<String>();
+      final p = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        remaining = secondsLeft;
+        minutes = (secondsLeft / 60).ceil().clamp(1, 240);
+        chosen = savedPackages.toSet();
+        running = true;
+        complete = false;
+      });
+      await p.setStringList('chosen', savedPackages);
+      _tick();
+    } catch (_) {
+      // A missing native channel is expected on unsupported platforms.
+    }
   }
 
   Future<void> _loadApps() async {
@@ -147,6 +172,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         setState(() { remaining = 0; running = false; complete = true; sessions++; });
         final p = await SharedPreferences.getInstance();
         await p.setInt('sessions', sessions);
+        try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
         _message('Focus session complete! Shabash 🎉');
       } else { setState(() => remaining--); }
     });
