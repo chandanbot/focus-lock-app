@@ -490,7 +490,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       Container(padding: EdgeInsets.all(14), decoration: BoxDecoration(
         color: purple.withValues(alpha: .12), borderRadius: BorderRadius.circular(15),
         border: Border.all(color: purple.withValues(alpha: .25))),
-        child: Text('Android will ask you to enable Focus Lock in Accessibility settings. This permission is used to detect when a selected app opens and show the blocking screen.', style: TextStyle(color: Color(0xFFC8C2FF), fontSize: 11, height: 1.5))),
+        child: Text('Android will ask you to enable Focus Lock in Accessibility settings. This permission is used to detect when a selected app opens and show the blocking screen.', style: TextStyle(color: appIsDark ? Color(0xFFC8C2FF) : Color(0xFF51459A), fontSize: 11, height: 1.5))),
       SizedBox(height: 12),
       Row(children: [
         Text('${chosen.length} selected', style: TextStyle(color: mint, fontWeight: FontWeight.w700)),
@@ -633,7 +633,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         ])),
       SizedBox(height: 22),
       Container(padding: EdgeInsets.all(19), decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [adaptiveSurface(0xFF1B2942, 0xFFF0F2F8), Color(0xFF121C2E)]),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [adaptiveSurface(0xFF1B2942, 0xFFF0F2F8), adaptiveSurface(0xFF121C2E, 0xFFFFFFFF)]),
         borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .07))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('LAST 7 DAYS', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w800)),
@@ -686,7 +686,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         ])),
       SizedBox(height: 16),
       Container(padding: EdgeInsets.all(18), decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [adaptiveSurface(0xFF1B2942, 0xFFF0F2F8), Color(0xFF121C2E)]),
+        gradient: LinearGradient(colors: [adaptiveSurface(0xFF1B2942, 0xFFF0F2F8), adaptiveSurface(0xFF121C2E, 0xFFFFFFFF)]),
         borderRadius: BorderRadius.circular(20)),
         child: Row(children: [
           Icon(Icons.auto_awesome_rounded, color: mint, size: 24),
