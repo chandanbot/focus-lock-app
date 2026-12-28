@@ -759,6 +759,14 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     ),
   );
 
+  Future<void> _signOut() async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      _message('Sign out nahi ho paya. Dobara try karo.');
+    }
+  }
+
   Widget _settingsPage() => ListView(
     padding: EdgeInsets.fromLTRB(22, 22, 22, 30),
     children: [
@@ -843,9 +851,16 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Stored on this device', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
             SizedBox(height: 5),
-            Text('Your current settings and focus history are saved locally. Account sign-in and secure cloud sync will be added in a later milestone.', style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
+            Text('Your focus settings and history are currently stored on this device. Cloud sync will be added in a later milestone.', style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
           ])),
         ]),
+      ),
+      _settingsTile(
+        icon: Icons.logout_rounded,
+        title: 'Sign out',
+        subtitle: 'Sign out from this AntiBlocker account',
+        onTap: _signOut,
+        color: Color(0xFFFF8A8A),
       ),
       SizedBox(height: 20),
       Center(child: Text('Made for better focus  •  AntiBlocker', style: TextStyle(color: muted, fontSize: 10))),
