@@ -3,9 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("dev.flutter.flutter-gradle-plugin")
 }
+
 android {
     namespace = "com.focuslock.app"
-    compileSdk = 35
+    compileSdk = 36
+
     defaultConfig {
         applicationId = "com.focuslock.app"
         minSdk = 23
@@ -14,4 +16,7 @@ android {
         versionName = "0.1.0"
     }
 }
-flutter { source = "../.." }
+
+flutter {
+    source = "../.."
+}
