@@ -2,10 +2,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(FocusLockApp());
+  await Supabase.initialize(
+    url: 'https://qmnuhdootwkavgeonqim.supabase.co',
+    publishableKey: 'sb_publishable_tgShqVp9HlBhA8Ttv8qisQ_UIgZPfyp',
+  );
+  runApp(const FocusLockApp());
 }
 
 bool appIsDark = true;
@@ -82,7 +88,7 @@ class _FocusLockAppState extends State<FocusLockApp> {
       fontFamily: 'Roboto',
       snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating),
     ),
-    home: FocusHome(onThemeChanged: _toggleTheme),
+    home: AuthGate(child: FocusHome(onThemeChanged: _toggleTheme)),
   );
 }
 
