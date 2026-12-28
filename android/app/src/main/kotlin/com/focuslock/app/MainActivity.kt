@@ -24,6 +24,22 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isAccessibilityEnabled" -> result.success(isFocusServiceEnabled())
+                    "getActiveFocusSession" -> {
+                        val prefs = getSharedPreferences(FocusAccessibilityService.PREFS, Context.MODE_PRIVATE)
+                        val endAt = prefs.getLong(FocusAccessibilityService.KEY_END_AT, 0L)
+                        if (endAt <= System.currentTimeMillis()) {
+                            prefs.edit().remove(FocusAccessibilityService.KEY_END_AT)
+                                .remove(FocusAccessibilityService.KEY_PACKAGES).apply()
+                            result.success(null)
+                        } else {
+                            val raw = prefs.getString(FocusAccessibilityService.KEY_PACKAGES, "[]") ?: "[]"
+                            val packages = try {
+                                val json = JSONArray(raw)
+                                (0 until json.length()).map { json.getString(it) }
+                            } catch (_: Exception) { emptyList<String>() }
+                            result.success(mapOf("endAtMillis" to endAt, "packages" to packages))
+                        }
+                    }
                     "startFocusLock" -> {
                         val seconds = call.argument<Int>("durationSeconds") ?: 0
                         val packages = call.argument<List<String>>("packages") ?: emptyList()
