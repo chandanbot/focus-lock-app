@@ -306,7 +306,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
   Widget build(BuildContext context) => Scaffold(
     body: DecoratedBox(
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF101A2D), bg, Color(0xFF090E19)])),
-      child: SafeArea(child: tab == 1 ? _appsPage() : tab == 2 ? _progressPage() : _homePage())),
+      child: SafeArea(child: tab == 1 ? _appsPage() : tab == 2 ? _progressPage() : tab == 3 ? _settingsPage() : _homePage())),
     bottomNavigationBar: NavigationBar(
       height: 72, backgroundColor: const Color(0xFF0D1626), indicatorColor: purple.withValues(alpha: .22),
       selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
@@ -314,6 +314,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Focus'),
         NavigationDestination(icon: Icon(Icons.apps_rounded), label: 'Apps'),
         NavigationDestination(icon: Icon(Icons.insights_rounded), label: 'Progress'),
+        NavigationDestination(icon: Icon(Icons.tune_rounded), label: 'Settings'),
       ],
     ),
   );
@@ -654,4 +655,143 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
         ])),
     ]);
   }
+  Future<void> _resetFocusData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset focus data?'),
+        content: const Text('This will permanently clear your completed sessions, total focus time and streak history on this device. Your selected apps and daily goal will stay unchanged.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE45D6A)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Reset data'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final p = await SharedPreferences.getInstance();
+    await p.remove('sessions');
+    await p.remove('totalFocusMinutes');
+    await p.remove('focusHistory');
+    if (!mounted) return;
+    setState(() {
+      sessions = 0;
+      totalFocusMinutes = 0;
+      focusHistory.clear();
+    });
+    _message('Focus history reset ho gayi.');
+  }
+
+  Widget _settingsTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    Color color = purple,
+    Widget? trailing,
+  }) => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    decoration: BoxDecoration(
+      color: panel,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: Colors.white.withValues(alpha: .055)),
+    ),
+    child: ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      leading: Container(
+        width: 42, height: 42,
+        decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(13)),
+        child: Icon(icon, color: color, size: 21),
+      ),
+      title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+      subtitle: Padding(padding: const EdgeInsets.only(top: 3), child: Text(subtitle, style: const TextStyle(color: muted, fontSize: 10))),
+      trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: muted),
+    ),
+  );
+
+  Widget _settingsPage() => ListView(
+    padding: const EdgeInsets.fromLTRB(22, 22, 22, 30),
+    children: [
+      const Text('Settings', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 7),
+      const Text('Make AntiBlocker work the way you focus.', style: TextStyle(color: muted, fontSize: 13)),
+      const SizedBox(height: 22),
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF26365A), Color(0xFF171F3A), Color(0xFF24204B)]),
+          borderRadius: BorderRadius.circular(21),
+          border: Border.all(color: purple.withValues(alpha: .25)),
+        ),
+        child: Row(children: [
+          Container(
+            width: 48, height: 48,
+            decoration: BoxDecoration(color: purple.withValues(alpha: .2), borderRadius: BorderRadius.circular(15)),
+            child: const Icon(Icons.shield_rounded, color: mint, size: 27),
+          ),
+          const SizedBox(width: 13),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('ANTIBLOCKER', style: TextStyle(fontSize: 12, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
+            SizedBox(height: 4),
+            Text('Your focus space, your rules.', style: TextStyle(color: muted, fontSize: 11)),
+          ])),
+          const Text('v1.0', style: TextStyle(color: mint, fontSize: 11, fontWeight: FontWeight.w800)),
+        ]),
+      ),
+      const SizedBox(height: 24),
+      const Padding(padding: EdgeInsets.only(bottom: 11), child: Text('FOCUS PREFERENCES', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800))),
+      _settingsTile(
+        icon: Icons.flag_rounded,
+        title: 'Daily focus goal',
+        subtitle: '$dailyGoalMinutes minutes per day',
+        onTap: _showDailyGoalDialog,
+        color: mint,
+      ),
+      _settingsTile(
+        icon: Icons.apps_rounded,
+        title: 'Blocked apps',
+        subtitle: '${chosen.length} apps selected for focus sessions',
+        onTap: () => setState(() => tab = 1),
+      ),
+      _settingsTile(
+        icon: Icons.security_rounded,
+        title: 'Accessibility permission',
+        subtitle: accessibilityEnabled ? 'Enabled — app blocking can run' : 'Not enabled — required for app blocking',
+        onTap: _openAccessibilitySettings,
+        color: accessibilityEnabled ? mint : const Color(0xFFFFC078),
+        trailing: Icon(accessibilityEnabled ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+          color: accessibilityEnabled ? mint : const Color(0xFFFFC078)),
+      ),
+      const SizedBox(height: 17),
+      const Padding(padding: EdgeInsets.only(bottom: 11), child: Text('DATA & PRIVACY', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800))),
+      _settingsTile(
+        icon: Icons.delete_sweep_rounded,
+        title: 'Reset focus history',
+        subtitle: 'Clear completed sessions and total focus time',
+        onTap: _resetFocusData,
+        color: const Color(0xFFFF8A8A),
+      ),
+      const SizedBox(height: 17),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: Colors.white.withValues(alpha: .05))),
+        child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.cloud_off_rounded, color: muted, size: 20),
+          SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Stored on this device', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            SizedBox(height: 5),
+            Text('Your current settings and focus history are saved locally. Account sign-in and secure cloud sync will be added in a later milestone.', style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
+          ])),
+        ]),
+      ),
+      const SizedBox(height: 20),
+      const Center(child: Text('Made for better focus  •  AntiBlocker', style: TextStyle(color: muted, fontSize: 10))),
+    ],
+  );
+
 }
