@@ -58,7 +58,8 @@ class FocusHome extends StatefulWidget {
 }
 
 class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
-  int tab = 0, minutes = 25, remaining = 0, sessions = 0, totalFocusMinutes = 0;\n  List<FocusRecord> focusHistory = [];
+  int tab = 0, minutes = 25, remaining = 0, sessions = 0, totalFocusMinutes = 0;
+  List<FocusRecord> focusHistory = [];
   bool running = false, complete = false, accessibilityEnabled = false, loadingApps = true;
   Timer? ticker;
   List<InstalledApp> apps = [];
@@ -82,7 +83,11 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      sessions = p.getInt('sessions') ?? 0;\n      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;\n      focusHistory = (p.getStringList('focusHistory') ?? [])\n          .map(FocusRecord.decode).whereType<FocusRecord>().toList();\n      minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
+      sessions = p.getInt('sessions') ?? 0;
+      totalFocusMinutes = p.getInt('totalFocusMinutes') ?? 0;
+      focusHistory = (p.getStringList('focusHistory') ?? [])
+          .map(FocusRecord.decode).whereType<FocusRecord>().toList();
+      minutes = (p.getInt('savedMinutes') ?? 25).clamp(1, 240);
       remaining = (p.getInt('pausedRemaining') ?? 0).clamp(0, 14400);
       chosen = (p.getStringList('chosen') ?? []).toSet();
     });
@@ -241,7 +246,14 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       if (remaining <= 1) {
         t.cancel();
         setState(() { remaining = 0; running = false; complete = true; sessions++; });
-        final p = await SharedPreferences.getInstance();\n        final record = FocusRecord(date: DateTime.now(), minutes: minutes);\n        focusHistory.add(record);\n        totalFocusMinutes += minutes;\n        await p.setInt('sessions', sessions);\n        await p.setInt('totalFocusMinutes', totalFocusMinutes);\n        await p.setStringList('focusHistory', focusHistory.map((e) => e.encode()).toList());\n        await p.setInt('pausedRemaining', 0);
+        final p = await SharedPreferences.getInstance();
+        final record = FocusRecord(date: DateTime.now(), minutes: minutes);
+        focusHistory.add(record);
+        totalFocusMinutes += minutes;
+        await p.setInt('sessions', sessions);
+        await p.setInt('totalFocusMinutes', totalFocusMinutes);
+        await p.setStringList('focusHistory', focusHistory.map((e) => e.encode()).toList());
+        await p.setInt('pausedRemaining', 0);
         try { await native.invokeMethod('stopFocusLock'); } catch (_) {}
         _message('Focus session complete! Shabash 🎉');
       } else { setState(() => remaining--); }
