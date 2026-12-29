@@ -598,6 +598,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     final bestDay = week.fold<int>(0, (best, day) =>
       _minutesForDay(day) > best ? _minutesForDay(day) : best);
     final maxBar = bestDay == 0 ? 1 : bestDay;
+    const weekdayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return ListView(padding: EdgeInsets.fromLTRB(22, 22, 22, 30), children: [
       Text('Your progress', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
@@ -651,7 +652,6 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
               final day = week[index];
               final value = _minutesForDay(day);
               final height = value == 0 ? 5.0 : 12.0 + 82.0 * value / maxBar;
-              labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
               return Expanded(child: Padding(padding: EdgeInsets.symmetric(horizontal: 4),
                 child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                   if (value > 0) Text('$value', style: TextStyle(color: muted, fontSize: 9)),
@@ -661,7 +661,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
                       color: value == 0 ? Colors.white.withValues(alpha: .08) : purple,
                       borderRadius: BorderRadius.circular(8))),
                   SizedBox(height: 8),
-                  Text(labels[day.weekday - 1], style: TextStyle(color: muted, fontSize: 10)),
+                  Text(weekdayLabels[day.weekday - 1], style: TextStyle(color: muted, fontSize: 10)),
                 ])));
             }))),
           SizedBox(height: 12),
