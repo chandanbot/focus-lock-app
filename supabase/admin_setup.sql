@@ -1,6 +1,7 @@
 -- AntiBlocker user directory and admin-only read access.
 -- Run this once in Supabase Dashboard > SQL Editor.
--- Admin access is restricted to the exact authenticated email below.
+-- Admin access is restricted to the exact authenticated email and user ID below.
+-- Keep this identity check in sync with admin-web/src/main.tsx.
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text,
@@ -24,8 +25,12 @@ create policy "Users can read own profile" on public.profiles
 drop policy if exists "Only the designated admin can read all profiles" on public.profiles;
 create policy "Only the designated admin can read all profiles" on public.profiles
   for select to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email','')) = 'chandanweb13@gmail.com');
+  using (
+    auth.uid() = '93181137-0311-4c76-a425-b6bed43cc2e3'::uuid
+    and lower(coalesce(auth.jwt() ->> 'email','')) = 'chandanweb13@gmail.com'
+  );
 
+revoke insert, update, delete on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
 
 create or replace function public.sync_auth_user_to_profile()
