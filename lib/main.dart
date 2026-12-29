@@ -74,7 +74,7 @@ class _FocusLockAppState extends State<FocusLockApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'AntiBlocker',
+    title: 'AntiFocus',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
@@ -379,7 +379,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       ])),
     SizedBox(width: 13),
     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('ANTIBLOCKER', style: TextStyle(fontSize: 13, letterSpacing: 2.1, fontWeight: FontWeight.w900)),
+      Text('ANTIFOCUS', style: TextStyle(fontSize: 13, letterSpacing: 2.1, fontWeight: FontWeight.w900)),
       SizedBox(height: 3), Text('Block Distractions • Stay Focused', style: TextStyle(color: muted, fontSize: 11)),
     ]),
     Spacer(),
@@ -772,7 +772,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
     children: [
       Text('Settings', style: TextStyle(fontSize: 29, letterSpacing: -.6, fontWeight: FontWeight.w900)),
       SizedBox(height: 7),
-      Text('Make AntiBlocker work the way you focus.', style: TextStyle(color: muted, fontSize: 13)),
+      Text('Make AntiFocus work the way you focus.', style: TextStyle(color: muted, fontSize: 13)),
       SizedBox(height: 22),
       Container(
         padding: EdgeInsets.all(18),
@@ -789,7 +789,7 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
           ),
           SizedBox(width: 13),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ANTIBLOCKER', style: TextStyle(fontSize: 12, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
+            Text('ANTIFOCUS', style: TextStyle(fontSize: 12, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
             SizedBox(height: 4),
             Text('Your focus space, your rules.', style: TextStyle(color: muted, fontSize: 11)),
           ])),
@@ -858,12 +858,12 @@ class _FocusHomeState extends State<FocusHome> with WidgetsBindingObserver {
       _settingsTile(
         icon: Icons.logout_rounded,
         title: 'Sign out',
-        subtitle: 'Sign out from this AntiBlocker account',
+        subtitle: 'Sign out from this AntiFocus account',
         onTap: _signOut,
         color: Color(0xFFFF8A8A),
       ),
       SizedBox(height: 20),
-      Center(child: Text('Made for better focus  •  AntiBlocker', style: TextStyle(color: muted, fontSize: 10))),
+      Center(child: Text('Made for better focus  •  AntiFocus', style: TextStyle(color: muted, fontSize: 10))),
     ],
   );
 
