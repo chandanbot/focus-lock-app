@@ -5,6 +5,7 @@ import { Activity, BadgeIndianRupee, Clock3, LogOut, RefreshCw, Search, ShieldCh
 import './style.css';
 
 const ADMIN_EMAIL = 'chandanweb13@gmail.com';
+const ADMIN_UID = '93181137-0311-4c76-a425-b6bed43cc2e3';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
@@ -27,7 +28,7 @@ function App() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const isAdmin = session?.user?.email?.toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = session?.user?.id === ADMIN_UID && session?.user?.email?.toLowerCase() === ADMIN_EMAIL;
   async function signIn(e: React.FormEvent) {
     e.preventDefault(); setError('');
     if (!supabase) { setError('Supabase environment variables are missing.'); return; }
@@ -36,7 +37,7 @@ function App() {
     const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
     setBusy(false);
     if (error) setError(error.message);
-    else if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) { await supabase.auth.signOut(); setError('Access denied.'); }
+    else if (data.user?.id !== ADMIN_UID || data.user?.email?.toLowerCase() !== ADMIN_EMAIL) { await supabase.auth.signOut(); setError('Access denied.'); }
   }
   async function loadUsers() {
     if (!supabase || !isAdmin) return;
