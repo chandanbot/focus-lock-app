@@ -18,6 +18,14 @@ extensions.configure<ApplicationExtension> {
         versionName = "0.1.0"
     }
 
+    // Temporary signing for private device testing only.
+    // Replace with a private upload keystore before any Play Store release.
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
